@@ -104,12 +104,22 @@ class ClientIpTests(unittest.TestCase):
     def test_render_trusts_its_edge_header_by_default(self):
         with mock.patch.dict(os.environ, {"RENDER": "true"}):
             os.environ.pop("CLIENT_IP_HEADER", None)
+            os.environ.pop("TRUSTED_PROXY_HOPS", None)
             self.assertEqual(Settings().client_ip_header, "cf-connecting-ip")
+            self.assertEqual(Settings().trusted_proxy_hops, 3)
         with mock.patch.dict(os.environ):
-            os.environ.pop("RENDER", None)
-            os.environ.pop("CLIENT_IP_HEADER", None)
+            for name in ("RENDER", "CLIENT_IP_HEADER", "TRUSTED_PROXY_HOPS"):
+                os.environ.pop(name, None)
             self.assertEqual(Settings().client_ip_header, "")
             self.assertEqual(Settings().trusted_proxy_hops, 1)
+
+    def test_render_header_chain_as_seen_on_the_live_app(self):
+        # X-Forwarded-For as it reached the app on Render: whatever the caller (or a corporate
+        # proxy) sent, then the caller as Cloudflare saw it, a Cloudflare edge, a Render proxy.
+        h = {"X-Forwarded-For": "203.0.113.7, 198.51.100.20, 104.23.1.1, 10.0.0.5"}
+        self.assertEqual(self.ip(h, trusted_header="", proxy_hops=3), "198.51.100.20")
+        h["CF-Connecting-IP"] = "198.51.100.20"
+        self.assertEqual(self.ip(h, trusted_header="cf-connecting-ip", proxy_hops=3), "198.51.100.20")
 
 
 if __name__ == "__main__":

@@ -86,11 +86,14 @@ class Settings:
     max_applications_per_ip_per_hour: int = field(default_factory=lambda: env_int("MAX_APPLICATIONS_PER_IP_PER_HOUR", 5))
     max_applications_per_day: int = field(default_factory=lambda: env_int("MAX_APPLICATIONS_PER_DAY", 100))
     # Where the per-caller limits read the caller's IP (see client_ip.py): a header the hosting
-    # platform's edge sets and a caller cannot fake (Render sets RENDER=true, and its Cloudflare
-    # edge sets CF-Connecting-IP), else the X-Forwarded-For entry this many places from the right.
+    # platform's edge sets and a caller cannot fake, else the X-Forwarded-For entry this many
+    # places from the right. Render sets RENDER=true. Checked on the live app (December 2026):
+    # Cloudflare in front of Render sets CF-Connecting-IP and refuses requests that try to send
+    # their own, and X-Forwarded-For ends with the caller's address, a Cloudflare address and a
+    # Render-internal address, so the fallback there is three places from the right.
     client_ip_header: str = field(default_factory=lambda: (
         env("CLIENT_IP_HEADER", "cf-connecting-ip" if env("RENDER") else "") or "").strip().lower())
-    trusted_proxy_hops: int = field(default_factory=lambda: env_int("TRUSTED_PROXY_HOPS", 1))
+    trusted_proxy_hops: int = field(default_factory=lambda: env_int("TRUSTED_PROXY_HOPS", 3 if env("RENDER") else 1))
 
     admin_key: str | None = field(default_factory=lambda: env("ADMIN_KEY"))
     log_transcripts: bool = field(default_factory=lambda: (env("LOG_TRANSCRIPTS", "0") or "0") == "1")

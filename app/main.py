@@ -8,7 +8,6 @@ import secrets
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
 
 import httpx
 from fastapi import FastAPI, Query, Request, WebSocket
@@ -19,7 +18,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import catalog, leads, review, selfserve
 from .client_ip import client_ip
-from .config import STATIC_DIR, env, settings
+from .config import STATIC_DIR, settings
 from .session import VoiceSession
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -120,32 +119,6 @@ async def health() -> dict:
         "active_sessions": limiter.active,
         "models": {"stt": settings.stt_model, "llm": settings.llm_model, "tts": settings.tts_model},
     }
-
-
-# Temporary: the check below answers until this time and then returns 404, so it switches
-# itself off on the live app without another deploy.
-IP_CHECK_UNTIL = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc).timestamp()
-
-
-@app.get("/api/ip-check")
-async def ip_check(request: Request) -> JSONResponse:
-    """TEMPORARY: shows the caller which IP headers reach the app, to confirm on the live host
-    that the limits key on one a caller cannot fake. Removed once confirmed."""
-    if time.time() > IP_CHECK_UNTIL:
-        raise StarletteHTTPException(status_code=404)
-    h = request.headers
-    peer = request.client.host if request.client else None
-    return JSONResponse({
-        "resolved": client_ip(h, peer),
-        "trusted_header": settings.client_ip_header,
-        "x-forwarded-for": h.get("x-forwarded-for"),
-        "cf-connecting-ip": h.get("cf-connecting-ip"),
-        "true-client-ip": h.get("true-client-ip"),
-        "x-real-ip": h.get("x-real-ip"),
-        "forwarded": h.get("forwarded"),
-        "peer": peer,
-        "commit": (env("RENDER_GIT_COMMIT") or "")[:7],
-    }, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/cards")

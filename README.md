@@ -128,7 +128,7 @@ New Sarvam accounts get ₹100 of credit, which covers about an hour of calls. T
 - Captured applications and callbacks are kept **in memory only** (capped at 200, cleared on restart). The phone number is masked in the UI, and there is no database. This includes applications from the Apply page, which accepts at most 5 per visitor per hour and 100 a day.
 - The eligibility form's answers stay in the browser tab (`sessionStorage`) only to fill the form in again if you come back to it, and are gone when the tab closes. The Apply page asks only for name, mobile and city, and never for OTPs, PINs, CVVs, PAN, Aadhaar or card numbers.
 - Transcripts are not logged unless `LOG_TRANSCRIPTS=1` is set.
-- Cost and abuse limits: at most 2 concurrent calls, 5 calls per IP per hour, 25 calls and 40 minutes of talk time per day, 6 minutes and 60 turns per call, and 29 s per utterance.
+- Cost and abuse limits: at most 2 concurrent calls, 5 calls per IP per hour, 25 calls and 40 minutes of talk time per day, 6 minutes and 60 turns per call, and 29 s per utterance. The per-IP limits use the caller's address as reported by Cloudflare, which sits in front of Render, so a caller cannot get around them by sending made-up IP headers.
 - The API key lives only in the server's environment (an environment variable set in the Render dashboard). It never reaches the browser or the repository.
 
 ## Run it locally
@@ -175,7 +175,7 @@ $env:HF_TOKEN = [System.Net.NetworkCredential]::new("", (Read-Host "Hugging Face
 
 The script creates the Space, stores `SARVAM_API_KEY` as a Space secret and uploads the code.
 
-**Configuration** (environment variables): `SARVAM_API_KEY` (required); `LLM_MODEL`, `TTS_MODEL`, `STT_MODEL` and `TTS_PACE` to swap models or pacing; `LLM_BASE_URL` and `LLM_API_KEY` for any OpenAI-compatible LLM; the limits `MAX_CONCURRENT_SESSIONS`, `MAX_SESSION_SECONDS`, `MAX_SESSIONS_PER_IP_PER_HOUR`, `MAX_SESSIONS_PER_DAY`, `MAX_CALL_MINUTES_PER_DAY`, `MAX_APPLICATIONS_PER_IP_PER_HOUR` and `MAX_APPLICATIONS_PER_DAY`; and `ADMIN_KEY`, which enables `/api/leads?key=…` (masked leads); `REVIEW_NOTES=1` for local review mode.
+**Configuration** (environment variables): `SARVAM_API_KEY` (required); `LLM_MODEL`, `TTS_MODEL`, `STT_MODEL` and `TTS_PACE` to swap models or pacing; `LLM_BASE_URL` and `LLM_API_KEY` for any OpenAI-compatible LLM; the limits `MAX_CONCURRENT_SESSIONS`, `MAX_SESSION_SECONDS`, `MAX_SESSIONS_PER_IP_PER_HOUR`, `MAX_SESSIONS_PER_DAY`, `MAX_CALL_MINUTES_PER_DAY`, `MAX_APPLICATIONS_PER_IP_PER_HOUR` and `MAX_APPLICATIONS_PER_DAY`; `CLIENT_IP_HEADER` and `TRUSTED_PROXY_HOPS`, which tell the limits where to find the caller's IP behind proxies other than Render's; and `ADMIN_KEY`, which enables `/api/leads?key=…` (masked leads); `REVIEW_NOTES=1` for local review mode.
 
 ## Project layout
 
