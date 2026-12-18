@@ -4,6 +4,7 @@ import os
 import unittest
 from unittest import mock
 
+from fastapi.testclient import TestClient
 from starlette.datastructures import Headers
 
 from app import main
@@ -120,6 +121,26 @@ class ClientIpTests(unittest.TestCase):
         self.assertEqual(self.ip(h, trusted_header="", proxy_hops=3), "198.51.100.20")
         h["CF-Connecting-IP"] = "198.51.100.20"
         self.assertEqual(self.ip(h, trusted_header="cf-connecting-ip", proxy_hops=3), "198.51.100.20")
+
+
+class VoiceEndpointTests(unittest.TestCase):
+    def test_calls_are_counted_by_the_trusted_address(self):
+        seen = []
+
+        class FakeSession:  # stands in for a real call: no Sarvam requests
+            def __init__(self, ws, http, ip):
+                seen.append(ip)
+
+            async def run(self):
+                return None
+
+        with mock.patch.object(main, "VoiceSession", FakeSession), \
+                mock.patch.object(main, "limiter", main.SessionLimiter()), \
+                mock.patch.multiple(settings, sarvam_api_key="placeholder", client_ip_header="", trusted_proxy_hops=1), \
+                TestClient(main.app) as client:
+            with client.websocket_connect("/ws", headers={"X-Forwarded-For": "203.0.113.7, 198.51.100.20"}):
+                pass
+        self.assertEqual(seen, ["198.51.100.20"])
 
 
 if __name__ == "__main__":
