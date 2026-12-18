@@ -10,7 +10,7 @@ A live, multilingual voice agent for a fictional Indian bank, **Kosh Bank**. Ope
 
 You can interrupt it at any time, the way you would interrupt a person.
 
-**Live demo:** _link added after deployment_ · **Architecture note:** `/architecture` on the live app, or as a PDF: [docs/Kosh-Bank-architecture-note.pdf](docs/Kosh-Bank-architecture-note.pdf) (one slide: how a call works and which model does what)
+**Live demo:** https://kosh-voice-agent.onrender.com (free hosting, so the first visit after 15 idle minutes takes about a minute to load) · **Architecture note:** [/architecture](https://kosh-voice-agent.onrender.com/architecture) on the live app, or as a PDF: [docs/Kosh-Bank-architecture-note.pdf](docs/Kosh-Bank-architecture-note.pdf) (one slide: how a call works and which model does what)
 
 > Kosh Bank, its cards and its policies are fictional, written for this demo in the style of Indian card products. Please use dummy details when trying it.
 
@@ -87,10 +87,13 @@ flowchart LR
 | Stage | Typical time |
 |---|---|
 | End of speech detected (VAD silence window) | 0.6 s |
-| Saaras v4 speech-to-text | _to be measured_ |
-| Sarvam-105B first token | _to be measured_ |
-| First sentence complete, then Bulbul first audio | _to be measured_ |
-| **Caller stops talking → agent starts talking** | _to be measured_ |
+| Saaras v4 speech-to-text | 0.56 s |
+| Sarvam-105B first token | 0.18 s |
+| First sentence complete, then Bulbul first audio | 0.23 s (0.7 s when the model calls a tool first) |
+| Network: the caller's audio up, the first reply audio down | 0.3 s |
+| **Caller stops talking → agent starts talking** | **about 2.2 s** (2.0 s without a tool call, 2.3 s with one) |
+
+Medians of 12 replies in two scripted calls to the live app (`tests/sim_call.py`, 18 December 2026). The 0.6 s is a setting, not a measurement, and the network time depends on the caller's connection.
 
 The app shows this split under every reply.
 

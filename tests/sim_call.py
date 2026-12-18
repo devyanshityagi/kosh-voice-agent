@@ -145,6 +145,7 @@ async def run(url: str, out: Path | None) -> int:
                 "turn": turn, "said": line, "heard": transcript, "reply": " ".join(texts), "tools": tools,
                 "first_audio_s": round(first_audio, 2) if first_audio else None,
                 "stt_ms": metrics.get("stt_ms"), "llm_first_token_ms": metrics.get("llm_first_token_ms"),
+                "first_sentence_ms": metrics.get("first_sentence_ms"),
                 "server_first_audio_ms": metrics.get("voice_to_voice_ms"),
             }
             if barged:
@@ -159,6 +160,13 @@ async def run(url: str, out: Path | None) -> int:
     if lat:
         print(f"\nFirst reply audio after caller audio sent: median {lat[len(lat) // 2]:.2f} s, max {lat[-1]:.2f} s "
               f"(add ~0.6 s VAD end-of-speech wait for the caller's experience)")
+
+    def median(key: str) -> int | None:
+        vals = sorted(r[key] for r in rows if r.get(key) is not None)
+        return vals[len(vals) // 2] if vals else None
+
+    keys = ("stt_ms", "llm_first_token_ms", "first_sentence_ms", "server_first_audio_ms")
+    print("Server-side medians: " + ", ".join(f"{k} {median(k)}" for k in keys))
     return 0
 
 
