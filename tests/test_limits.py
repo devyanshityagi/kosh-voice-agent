@@ -1,10 +1,14 @@
 """Offline tests for the public-demo limits that protect the API credit."""
 
+import os
 import unittest
 from unittest import mock
 
+from starlette.datastructures import Headers
+
 from app import main
-from app.config import settings
+from app.client_ip import client_ip
+from app.config import Settings, settings
 
 
 class SessionLimiterTests(unittest.TestCase):
@@ -55,6 +59,57 @@ class SessionLimiterTests(unittest.TestCase):
         self.limiter.day = "2000-01-01"  # pretend the date has changed
         self.assertIsNone(self.limiter.try_acquire("10.0.0.2"))
         self.assertEqual(self.limiter.today, 1)
+
+
+class ClientIpTests(unittest.TestCase):
+    """The limits key on an address the hosting proxy wrote, never on one the caller typed."""
+
+    def ip(self, headers=None, peer="10.1.2.3", **kwargs):
+        return client_ip(Headers(headers or {}), peer, **kwargs)
+
+    def test_without_a_proxy_the_peer_is_used(self):
+        self.assertEqual(self.ip(trusted_header="", proxy_hops=1), "10.1.2.3")
+        self.assertEqual(client_ip(Headers({}), None, trusted_header="", proxy_hops=1), "unknown")
+
+    def test_typed_x_forwarded_for_entries_are_ignored(self):
+        # The caller typed 203.0.113.7; the proxy appended the address it saw.
+        h = {"X-Forwarded-For": "203.0.113.7, 198.51.100.20"}
+        self.assertEqual(self.ip(h, trusted_header="", proxy_hops=1), "198.51.100.20")
+
+    def test_more_trusted_proxies_look_further_left(self):
+        h = {"X-Forwarded-For": "203.0.113.7, 198.51.100.20, 10.0.0.5"}
+        self.assertEqual(self.ip(h, trusted_header="", proxy_hops=2), "198.51.100.20")
+        self.assertEqual(self.ip({"X-Forwarded-For": "198.51.100.20"}, trusted_header="", proxy_hops=3), "198.51.100.20")
+        self.assertEqual(self.ip({"X-Forwarded-For": "198.51.100.20"}, trusted_header="", proxy_hops=0), "10.1.2.3")
+
+    def test_the_edge_header_wins_over_x_forwarded_for(self):
+        h = {"CF-Connecting-IP": "198.51.100.20", "X-Forwarded-For": "203.0.113.7"}
+        self.assertEqual(self.ip(h, trusted_header="cf-connecting-ip", proxy_hops=1), "198.51.100.20")
+
+    def test_a_missing_or_bad_edge_header_falls_back(self):
+        h = {"X-Forwarded-For": "203.0.113.7, 198.51.100.20"}
+        self.assertEqual(self.ip(h, trusted_header="cf-connecting-ip", proxy_hops=1), "198.51.100.20")
+        h["CF-Connecting-IP"] = "not-an-ip"
+        self.assertEqual(self.ip(h, trusted_header="cf-connecting-ip", proxy_hops=1), "198.51.100.20")
+
+    def test_values_that_are_not_addresses_never_become_keys(self):
+        for junk in ("x" * 500, "a, b, c", "unknown", ""):
+            self.assertEqual(self.ip({"X-Forwarded-For": junk}, trusted_header="", proxy_hops=1), "10.1.2.3", junk[:10])
+
+    def test_ports_and_ipv6_are_normalised(self):
+        self.assertEqual(self.ip({"X-Forwarded-For": "198.51.100.20:443"}, trusted_header="", proxy_hops=1), "198.51.100.20")
+        self.assertEqual(self.ip({"X-Forwarded-For": "[2001:DB8::1]:443"}, trusted_header="", proxy_hops=1), "2001:db8::1")
+        self.assertEqual(self.ip({"CF-Connecting-IP": "2001:DB8:0::1"}, trusted_header="cf-connecting-ip"), "2001:db8::1")
+
+    def test_render_trusts_its_edge_header_by_default(self):
+        with mock.patch.dict(os.environ, {"RENDER": "true"}):
+            os.environ.pop("CLIENT_IP_HEADER", None)
+            self.assertEqual(Settings().client_ip_header, "cf-connecting-ip")
+        with mock.patch.dict(os.environ):
+            os.environ.pop("RENDER", None)
+            os.environ.pop("CLIENT_IP_HEADER", None)
+            self.assertEqual(Settings().client_ip_header, "")
+            self.assertEqual(Settings().trusted_proxy_hops, 1)
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from . import catalog, knowledge, leads
+from .client_ip import client_ip
 from .config import DATA_DIR, settings
 from .text_utils import normalize_mobile
 
@@ -46,13 +47,6 @@ def _rupees_in_text(value: Any) -> Any:
     if isinstance(value, dict):
         return {k: _rupees_in_text(v) for k, v in value.items()}
     return value
-
-
-def _client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
 
 
 async def _json_body(request: Request) -> tuple[dict[str, Any] | None, JSONResponse | None]:
@@ -229,7 +223,7 @@ async def apply(request: Request):
     if errors:
         return JSONResponse({"status": "invalid", "errors": errors}, status_code=400)
 
-    refusal = limiter.try_acquire(_client_ip(request))
+    refusal = limiter.try_acquire(client_ip(request.headers, request.client.host if request.client else None))
     if refusal:
         return JSONResponse({"status": "limited", "message": refusal}, status_code=429)
     lead = leads.add_lead("application", {

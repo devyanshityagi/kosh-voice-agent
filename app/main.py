@@ -17,7 +17,8 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import catalog, leads, review, selfserve
-from .config import STATIC_DIR, settings
+from .client_ip import client_ip
+from .config import STATIC_DIR, env, settings
 from .session import VoiceSession
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -90,13 +91,6 @@ async def security_headers(request, call_next):
     return response
 
 
-def _client_ip(ws: WebSocket) -> str:
-    forwarded = ws.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return ws.client.host if ws.client else "unknown"
-
-
 @app.websocket("/ws")
 async def voice_ws(ws: WebSocket) -> None:
     await ws.accept()
@@ -104,7 +98,7 @@ async def voice_ws(ws: WebSocket) -> None:
         await ws.send_json({"type": "error", "fatal": True, "message": "The server is missing its Sarvam API key."})
         await ws.close()
         return
-    ip = _client_ip(ws)
+    ip = client_ip(ws.headers, ws.client.host if ws.client else None)
     refusal = limiter.try_acquire(ip)
     if refusal:
         await ws.send_json({"type": "error", "fatal": True, "message": refusal})
@@ -125,6 +119,25 @@ async def health() -> dict:
         "active_sessions": limiter.active,
         "models": {"stt": settings.stt_model, "llm": settings.llm_model, "tts": settings.tts_model},
     }
+
+
+@app.get("/api/ip-check")
+async def ip_check(request: Request) -> JSONResponse:
+    """TEMPORARY: shows the caller which IP headers reach the app, to confirm on the live host
+    that the limits key on one a caller cannot fake. Removed once confirmed."""
+    h = request.headers
+    peer = request.client.host if request.client else None
+    return JSONResponse({
+        "resolved": client_ip(h, peer),
+        "trusted_header": settings.client_ip_header,
+        "x-forwarded-for": h.get("x-forwarded-for"),
+        "cf-connecting-ip": h.get("cf-connecting-ip"),
+        "true-client-ip": h.get("true-client-ip"),
+        "x-real-ip": h.get("x-real-ip"),
+        "forwarded": h.get("forwarded"),
+        "peer": peer,
+        "commit": (env("RENDER_GIT_COMMIT") or "")[:7],
+    }, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/cards")

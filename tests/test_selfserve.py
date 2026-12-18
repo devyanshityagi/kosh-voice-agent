@@ -143,6 +143,15 @@ class SelfServeTests(unittest.TestCase):
             codes = [self.client.post("/api/applications", json=GOOD_APPLICATION).status_code for _ in range(3)]
         self.assertEqual(codes, [200, 200, 429])
 
+    def test_typed_forwarded_headers_do_not_reset_the_limit(self):
+        # A caller who types a new X-Forwarded-For on every request is still one caller: the
+        # proxy appends the address it saw (here 198.51.100.20) and only that entry counts.
+        with mock.patch.multiple(settings, max_applications_per_ip_per_hour=2, client_ip_header="", trusted_proxy_hops=1):
+            codes = [self.client.post("/api/applications", json=GOOD_APPLICATION,
+                                      headers={"X-Forwarded-For": f"203.0.113.{i}, 198.51.100.20"}).status_code
+                     for i in range(3)]
+        self.assertEqual(codes, [200, 200, 429])
+
     # ------------------------------------------------------------ pages
     def test_site_pages(self):
         for path in ("/cards", "/eligibility", "/apply", "/faq", "/cards/voyager"):
