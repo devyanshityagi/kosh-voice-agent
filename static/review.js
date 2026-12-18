@@ -77,8 +77,6 @@
     // architecture note (one slide)
     [".deck-top", "Top bar"],
     [".slide", "@.slide-name"],
-    [".slide-foot .note", "@b"],
-    [".slide-foot", "Notes"],
   ];
 
   const clip = (s, n) => {

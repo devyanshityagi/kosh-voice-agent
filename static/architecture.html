@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236d5bff'/%3E%3Cstop offset='1' stop-color='%231c1660'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M22 15v34M43 15L27 32l16 17' stroke='white' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='48' cy='32' r='4.5' fill='%23f5b54f'/%3E%3C/svg%3E">
   <style>
-    /* The architecture note as one 16:9 slide: the diagram, with two notes at the foot.
+    /* The architecture note as one 16:9 slide: a title, a short introduction and the diagram.
        On a wide screen the slide is scaled to fit the window. On a phone it becomes a normal
        page and the diagram scrolls sideways. Printing gives one 16:9 page. */
 
@@ -76,8 +76,6 @@
     h1, h2, p, figure { margin: 0; }
     :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 8px; }
     .icon { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
-    .dot-tts { background: var(--tts); }
 
     /* ---------------------------------------------------------------- top bar */
     .deck-top { display: flex; align-items: center; gap: 16px; padding: 12px 24px; }
@@ -114,7 +112,7 @@
       --bad: #c02b33;
       --shadow: 0 1px 2px rgba(16, 20, 48, 0.04), 0 16px 40px -20px rgba(16, 20, 48, 0.18);
       position: relative; width: 1280px; height: 720px; overflow: hidden;
-      display: flex; flex-direction: column; padding: 40px 56px 0;
+      display: flex; flex-direction: column; padding: 40px 56px;
       background: #fff; color: var(--ink); color-scheme: light;
     }
     .tracker {
@@ -153,18 +151,6 @@
     .diagram .num text { font: 750 11px var(--font); fill: #fff; text-anchor: middle; dominant-baseline: central; }
     .scroll-hint { display: none; margin: 8px 4px 2px; font-size: 13px; color: var(--ink-3); }
 
-    /* ---------------------------------------------------------------- the notes at the foot */
-    .slide-foot {
-      flex: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: start;
-      margin-top: 14px; padding: 12px 0 14px; border-top: 1px solid var(--line);
-      font-size: 13.5px; line-height: 1.5; color: var(--ink-2);
-    }
-    .note { display: grid; grid-template-columns: 17px minmax(0, 1fr); gap: 10px; align-items: start; text-wrap: pretty; }
-    .note b { color: var(--ink); font-weight: 650; }
-    .note .icon { width: 17px; height: 17px; margin-top: 2px; color: var(--brand); }
-    .note .dot { margin: 6px auto 0; }
-    .nb { white-space: nowrap; }
-
     /* ---------------------------------------------------------------- wide screens: the slide, scaled to fit */
     @media screen and (min-width: 820px) and (min-height: 460px) {
       body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
@@ -184,14 +170,13 @@
       .tracker { display: none; }
       .deck { padding: 4px 12px 32px; }
       .frame { border-radius: 16px; overflow: hidden; box-shadow: var(--frame-shadow); }
-      .slide { width: auto; height: auto; padding: 22px 18px 0; }
+      .slide { width: auto; height: auto; padding: 22px 18px 18px; }
       .title { margin-top: 0; font-size: 22px; }
       .lede { font-size: 15.5px; }
       .slide-body { margin-top: 16px; }
       .diagram { padding: 10px 10px 6px; }
       .diagram-scroll { position: static; }
       .diagram svg { position: static; width: 100%; height: auto; }
-      .slide-foot { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; padding: 12px 0 16px; }
     }
     @media screen and (max-width: 700px) {
       .diagram svg { width: 860px; max-width: none; } /* labels stay readable; the panel scrolls sideways */
@@ -215,7 +200,6 @@
     <defs>
       <symbol id="i-logo" viewBox="0 0 24 24"><path d="M8 5v14M16 5l-6 7 6 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="12" r="1.7" fill="#f5b54f" stroke="none"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
-      <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M7 21h10"/><path d="m19 8-3 7a3 3 0 0 0 6 0Z"/><path d="m5 8-3 7a3 3 0 0 0 6 0Z"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/></symbol>
     </defs>
   </svg>
 
@@ -329,10 +313,6 @@
             <p class="scroll-hint">Scroll sideways to see the whole diagram.</p>
           </figure>
         </div>
-        <footer class="slide-foot">
-          <p class="note"><i class="dot dot-tts" aria-hidden="true"></i><span><b>Bulbul v3</b> gives the voices v4 Flash lacks: Malayalam, Odia, and female Tamil and Punjabi.</span></p>
-          <p class="note"><svg aria-hidden="true" class="icon"><use href="#i-scale"/></svg><span><b>No model for facts.</b> Fees, eligibility rules, value maths and the FAQ search are plain code that <span class="nb">Sarvam-105B</span> uses as tools, so every figure it quotes is exact.</span></p>
-        </footer>
       </section>
     </div>
   </main>
