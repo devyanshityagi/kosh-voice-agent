@@ -8,6 +8,7 @@ import secrets
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 
 import httpx
 from fastapi import FastAPI, Query, Request, WebSocket
@@ -121,10 +122,17 @@ async def health() -> dict:
     }
 
 
+# Temporary: the check below answers until this time and then returns 404, so it switches
+# itself off on the live app without another deploy.
+IP_CHECK_UNTIL = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc).timestamp()
+
+
 @app.get("/api/ip-check")
 async def ip_check(request: Request) -> JSONResponse:
     """TEMPORARY: shows the caller which IP headers reach the app, to confirm on the live host
     that the limits key on one a caller cannot fake. Removed once confirmed."""
+    if time.time() > IP_CHECK_UNTIL:
+        raise StarletteHTTPException(status_code=404)
     h = request.headers
     peer = request.client.host if request.client else None
     return JSONResponse({
