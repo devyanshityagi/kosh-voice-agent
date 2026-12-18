@@ -1,0 +1,14 @@
+# Render Blueprint: one free web service built from the Dockerfile.
+# In the Render dashboard choose New > Blueprint and pick this repository.
+# Render asks for SARVAM_API_KEY once, when the service is created; the key is never stored in the repo.
+services:
+  - type: web
+    name: kosh-voice-agent
+    runtime: docker
+    plan: free
+    region: singapore            # the closest Render region to Sarvam AI's servers in India
+    healthCheckPath: /api/health # cheap: makes no model calls
+    autoDeployTrigger: commit    # redeploy on every push to the default branch
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false              # a secret: typed into the dashboard, not kept in this file

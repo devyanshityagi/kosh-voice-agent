@@ -1,0 +1,3 @@
+# Keep text files with LF line endings in the repository (the container runs Linux). The PDF is binary.
+* text=auto eol=lf
+*.pdf binary

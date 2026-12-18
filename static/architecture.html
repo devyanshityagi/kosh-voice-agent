@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How it works · Kosh Bank AI Card Advisor</title>
+  <meta name="description" content="One-slide architecture note for the Kosh Bank AI Card Advisor, a real-time voice agent built on Sarvam AI: how a call works and which model does what.">
+  <meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080a16" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236d5bff'/%3E%3Cstop offset='1' stop-color='%231c1660'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M22 15v34M43 15L27 32l16 17' stroke='white' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='48' cy='32' r='4.5' fill='%23f5b54f'/%3E%3C/svg%3E">
+  <style>
+    /* The architecture note as one 16:9 slide: the diagram, with two notes at the foot.
+       On a wide screen the slide is scaled to fit the window. On a phone it becomes a normal
+       page and the diagram scrolls sideways. Printing gives one 16:9 page. */
+
+    /* Page chrome: the same tokens as the other pages (static/styles.css). The slide itself stays light. */
+    :root {
+      color-scheme: light;
+      --bg: #f4f5fa;
+      --bg-glow-1: rgba(91, 75, 255, 0.1);
+      --bg-glow-2: rgba(233, 162, 59, 0.1);
+      --surface: #ffffff;
+      --surface-2: #f6f7fb;
+      --ink: #0f1430;
+      --ink-2: #474f6e;
+      --ink-3: #676e8c;
+      --line: #e4e6ef;
+      --line-2: #d6d9e6;
+      --brand: #4f46e5;
+      --brand-soft: #eeedff;
+      --brand-ink: #3730a3;
+      --bad: #c02b33;
+      --stt: #14b8a6;
+      --llm: #6d5bff;
+      --tts: #e9a23b;
+      --shadow-sm: 0 1px 2px rgba(16, 20, 48, 0.05);
+      --shadow: 0 1px 2px rgba(16, 20, 48, 0.04), 0 16px 40px -20px rgba(16, 20, 48, 0.18);
+      --frame-shadow: 0 1px 2px rgba(16, 20, 48, 0.06), 0 24px 60px -28px rgba(16, 20, 48, 0.45);
+      --font: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    }
+    @media screen and (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #080a16;
+        --bg-glow-1: rgba(99, 86, 255, 0.16);
+        --bg-glow-2: rgba(245, 181, 79, 0.06);
+        --surface: #10132a;
+        --surface-2: #151935;
+        --ink: #eceeff;
+        --ink-2: #b6bbda;
+        --ink-3: #8b91b6;
+        --line: #232849;
+        --line-2: #30365c;
+        --brand: #7c72ff;
+        --brand-soft: #1f1d4f;
+        --brand-ink: #cdc8ff;
+        --bad: #ff7b7b;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px -20px rgba(0, 0, 0, 0.75);
+        --frame-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 60px -24px rgba(0, 0, 0, 0.85);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5;
+      background:
+        radial-gradient(900px 520px at -8% -12%, var(--bg-glow-1), transparent 60%),
+        radial-gradient(820px 480px at 108% -10%, var(--bg-glow-2), transparent 60%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+    [hidden] { display: none !important; }
+    h1, h2, p, figure { margin: 0; }
+    :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 8px; }
+    .icon { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .dot-tts { background: var(--tts); }
+
+    /* ---------------------------------------------------------------- top bar */
+    .deck-top { display: flex; align-items: center; gap: 16px; padding: 12px 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 720; line-height: 1.2; }
+    .brand small { display: block; font-size: 12.5px; font-weight: 550; color: var(--ink-3); }
+    .mini-logo {
+      width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center;
+      background: linear-gradient(140deg, #6d5bff 0%, #2a2190 60%, #1c1660 100%);
+      box-shadow: 0 6px 16px -8px rgba(79, 70, 229, 0.9);
+    }
+    .mini-logo svg { width: 21px; height: 21px; }
+    .deck-name { padding-left: 16px; border-left: 1px solid var(--line-2); font-size: 15px; font-weight: 650; line-height: 1.3; color: var(--ink-2); }
+    .app-link {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 11px;
+      border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm);
+      font-size: 14px; font-weight: 620; text-decoration: none; white-space: nowrap;
+    }
+    .app-link:hover { border-color: var(--brand); color: var(--brand-ink); }
+    .app-link .icon { width: 16px; height: 16px; }
+
+    /* ---------------------------------------------------------------- the slide: a fixed 1280 × 720 canvas */
+    .slide {
+      /* light colours inside the slide, whatever the page theme */
+      --surface: #ffffff;
+      --surface-2: #f6f7fb;
+      --ink: #0f1430;
+      --ink-2: #474f6e;
+      --ink-3: #676e8c;
+      --line: #e4e6ef;
+      --line-2: #d6d9e6;
+      --brand: #4f46e5;
+      --brand-soft: #eeedff;
+      --brand-ink: #3730a3;
+      --bad: #c02b33;
+      --shadow: 0 1px 2px rgba(16, 20, 48, 0.04), 0 16px 40px -20px rgba(16, 20, 48, 0.18);
+      position: relative; width: 1280px; height: 720px; overflow: hidden;
+      display: flex; flex-direction: column; padding: 40px 56px 0;
+      background: #fff; color: var(--ink); color-scheme: light;
+    }
+    .tracker {
+      display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 720; line-height: 1.2;
+      letter-spacing: 0.09em; text-transform: uppercase; color: var(--brand-ink);
+    }
+    .tracker::before { content: ""; width: 20px; height: 3px; border-radius: 2px; background: var(--brand); }
+    .title { margin-top: 12px; max-width: 1110px; font-size: 30px; line-height: 1.22; font-weight: 740; letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
+    .lede { margin-top: 10px; max-width: 1110px; font-size: 16.5px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+    .slide-body { flex: 1; min-height: 0; margin-top: 20px; display: flex; flex-direction: column; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+
+    /* ---------------------------------------------------------------- the diagram */
+    .diagram { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px 14px 8px; }
+    .diagram-scroll { position: relative; flex: 1; min-height: 0; overflow-x: auto; border-radius: 12px; }
+    .diagram svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .diagram .lane { fill: var(--surface-2); stroke: var(--line); }
+    .diagram .lane-t { font: 650 11.5px var(--font); letter-spacing: 0.09em; fill: var(--ink-3); }
+    .diagram .box { fill: var(--surface); stroke: var(--line-2); stroke-width: 1.4; }
+    .diagram .m-stt { fill: color-mix(in srgb, var(--stt) 11%, var(--surface)); stroke: var(--stt); stroke-width: 1.8; }
+    .diagram .m-llm { fill: color-mix(in srgb, var(--llm) 11%, var(--surface)); stroke: var(--llm); stroke-width: 1.8; }
+    .diagram .m-tts { fill: color-mix(in srgb, var(--tts) 13%, var(--surface)); stroke: var(--tts); stroke-width: 1.8; }
+    .diagram .d-stt { fill: var(--stt); }
+    .diagram .d-llm { fill: var(--llm); }
+    .diagram .d-tts { fill: var(--tts); }
+    .diagram .t1 { font: 680 14px var(--font); fill: var(--ink); }
+    .diagram .t2 { font: 500 12px var(--font); fill: var(--ink-3); }
+    .diagram .lbl { font: 600 11.5px var(--font); fill: var(--ink-2); }
+    .diagram .lbl-bad { font: 650 11.5px var(--font); fill: var(--bad); }
+    .diagram .ws { font: 650 11px var(--font); letter-spacing: 0.08em; fill: var(--ink-3); }
+    .diagram .line { fill: none; stroke: var(--ink-3); stroke-width: 1.6; }
+    .diagram .line-bad { fill: none; stroke: var(--bad); stroke-width: 1.6; stroke-dasharray: 6 4; }
+    .diagram .head { fill: var(--ink-3); }
+    .diagram .head-bad { fill: var(--bad); }
+    .diagram .num circle { fill: #4f46e5; stroke: var(--surface); stroke-width: 3; }
+    .diagram .num text { font: 750 11px var(--font); fill: #fff; text-anchor: middle; dominant-baseline: central; }
+    .scroll-hint { display: none; margin: 8px 4px 2px; font-size: 13px; color: var(--ink-3); }
+
+    /* ---------------------------------------------------------------- the notes at the foot */
+    .slide-foot {
+      flex: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: start;
+      margin-top: 14px; padding: 12px 0 14px; border-top: 1px solid var(--line);
+      font-size: 13.5px; line-height: 1.5; color: var(--ink-2);
+    }
+    .note { display: grid; grid-template-columns: 17px minmax(0, 1fr); gap: 10px; align-items: start; text-wrap: pretty; }
+    .note b { color: var(--ink); font-weight: 650; }
+    .note .icon { width: 17px; height: 17px; margin-top: 2px; color: var(--brand); }
+    .note .dot { margin: 6px auto 0; }
+    .nb { white-space: nowrap; }
+
+    /* ---------------------------------------------------------------- wide screens: the slide, scaled to fit */
+    @media screen and (min-width: 820px) and (min-height: 460px) {
+      body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+      .deck { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 24px 24px; }
+      .frame {
+        flex: none; width: calc(1280px * var(--s, 0.6)); height: calc(720px * var(--s, 0.6));
+        border-radius: 10px; overflow: hidden; overflow: clip; box-shadow: var(--frame-shadow);
+      }
+      .slide { transform: scale(var(--s, 0.6)); transform-origin: 0 0; }
+    }
+
+    /* ---------------------------------------------------------------- phones and small windows: a normal page */
+    @media screen and (max-width: 819.98px), screen and (max-height: 459.98px) {
+      .deck-top { flex-wrap: wrap; row-gap: 10px; padding: 12px 16px 14px; }
+      /* the page name gets its own line, so the slide needs no label */
+      .deck-name { order: 3; flex-basis: 100%; padding: 0 2px; border: 0; font-size: 22px; font-weight: 760; letter-spacing: -0.02em; color: var(--ink); }
+      .tracker { display: none; }
+      .deck { padding: 4px 12px 32px; }
+      .frame { border-radius: 16px; overflow: hidden; box-shadow: var(--frame-shadow); }
+      .slide { width: auto; height: auto; padding: 22px 18px 0; }
+      .title { margin-top: 0; font-size: 22px; }
+      .lede { font-size: 15.5px; }
+      .slide-body { margin-top: 16px; }
+      .diagram { padding: 10px 10px 6px; }
+      .diagram-scroll { position: static; }
+      .diagram svg { position: static; width: 100%; height: auto; }
+      .slide-foot { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; padding: 12px 0 16px; }
+    }
+    @media screen and (max-width: 700px) {
+      .diagram svg { width: 860px; max-width: none; } /* labels stay readable; the panel scrolls sideways */
+      .scroll-hint { display: block; }
+    }
+
+    /* ---------------------------------------------------------------- print: one 16:9 page */
+    @page { size: 1280px 720px; margin: 0; }
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; }
+      .deck-top { display: none !important; }
+      .deck { display: block; padding: 0; }
+      .frame { width: 1280px; height: 720px; overflow: hidden; }
+      .slide { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 24 24"><path d="M8 5v14M16 5l-6 7 6 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="12" r="1.7" fill="#f5b54f" stroke="none"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M7 21h10"/><path d="m19 8-3 7a3 3 0 0 0 6 0Z"/><path d="m5 8-3 7a3 3 0 0 0 6 0Z"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="deck-top">
+    <span class="brand"><span class="mini-logo" aria-hidden="true"><svg><use href="#i-logo"/></svg></span><span>Kosh Bank<small>AI Card Advisor</small></span></span>
+    <h1 class="deck-name">Architecture note</h1>
+    <a class="app-link" href="/" data-demo-link>Open the app<svg aria-hidden="true" class="icon"><use href="#i-arrow"/></svg></a>
+  </header>
+
+  <main class="deck" id="deck">
+    <div class="frame">
+      <section class="slide" aria-labelledby="slide-title">
+        <header>
+          <p class="tracker">Architecture note</p>
+          <h2 class="title slide-name" id="slide-title">How the voice agent works</h2>
+          <p class="lede">A real-time voice agent that sells credit cards in English, Hindi and nine more Indian languages, built on Sarvam AI. Over one live connection per call, the browser detects speech; the server transcribes it, answers with a language model that uses the bank's tools, and speaks the reply back one sentence at a time.</p>
+        </header>
+        <div class="slide-body">
+          <figure class="panel diagram">
+            <div class="diagram-scroll" role="region" aria-label="Architecture diagram">
+              <svg viewBox="0 0 1060 446" role="img" aria-label="Architecture diagram. In the caller's browser, Silero VAD sends what the caller said over one live connection to the server. The server runs Saaras v4 speech-to-text, then Sarvam-105B, which uses the bank's tools for recommendations, eligibility, FAQs and applications, then Bulbul v4 Flash text-to-speech, and streams the audio back to the browser for playback.">
+                <defs>
+                  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path class="head" d="M0,0 L10,5 L0,10 z"/>
+                  </marker>
+                  <marker id="arr-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path class="head-bad" d="M0,0 L10,5 L0,10 z"/>
+                  </marker>
+                </defs>
+
+                <rect class="lane" x="10" y="10" width="300" height="400" rx="16"/>
+                <text class="lane-t" x="30" y="38">CALLER'S BROWSER</text>
+                <rect class="lane" x="420" y="10" width="630" height="400" rx="16"/>
+                <text class="lane-t" x="440" y="38">SERVER · HOSTED ON RENDER</text>
+
+                <rect class="box" x="30" y="58" width="262" height="56" rx="12"/>
+                <text class="t1" x="48" y="82">Microphone</text>
+                <text class="t2" x="48" y="101">echo cancellation, noise suppression</text>
+
+                <rect class="box" x="30" y="150" width="262" height="76" rx="12"/>
+                <text class="t1" x="48" y="176">Silero VAD v5</text>
+                <text class="t2" x="48" y="195">runs on the caller's device</text>
+                <text class="t2" x="48" y="212">detects end of speech and interruptions</text>
+
+                <rect class="box" x="30" y="322" width="262" height="66" rx="12"/>
+                <text class="t1" x="48" y="348">Audio playback</text>
+                <text class="t2" x="48" y="367">plays smoothly, stops instantly</text>
+
+                <rect class="m-stt" x="446" y="58" width="286" height="66" rx="12"/>
+                <circle class="d-stt" cx="468" cy="78" r="5"/>
+                <text class="t1" x="481" y="83">Saaras v4 · speech-to-text</text>
+                <text class="t2" x="481" y="104">handles Hinglish, detects the language</text>
+
+                <rect class="m-llm" x="446" y="178" width="286" height="80" rx="12"/>
+                <circle class="d-llm" cx="468" cy="198" r="5"/>
+                <text class="t1" x="481" y="203">Sarvam-105B · conversation</text>
+                <text class="t2" x="481" y="223">tuned for voice agents</text>
+                <text class="t2" x="481" y="241">streams replies, uses the bank's tools</text>
+
+                <rect class="m-tts" x="446" y="322" width="286" height="66" rx="12"/>
+                <circle class="d-tts" cx="468" cy="342" r="5"/>
+                <text class="t1" x="481" y="347">Bulbul v4 Flash · text-to-speech</text>
+                <text class="t2" x="481" y="368">streams audio, a voice per language</text>
+
+                <rect class="box" x="786" y="150" width="246" height="136" rx="12"/>
+                <text class="t1" x="804" y="176">Tools (plain code, no AI)</text>
+                <text class="t2" x="804" y="197">Recommend a card: value maths</text>
+                <text class="t2" x="804" y="214">Check eligibility: card rules</text>
+                <text class="t2" x="804" y="231">Answer FAQs: keyword search</text>
+                <text class="t2" x="804" y="248">Start an application</text>
+                <text class="t2" x="804" y="265">Book a callback · End the call</text>
+
+                <rect class="box" x="786" y="322" width="246" height="66" rx="12"/>
+                <text class="t1" x="804" y="348">Card data and FAQs</text>
+                <text class="t2" x="804" y="367">7 cards, 49 FAQ entries</text>
+
+                <path class="line" d="M161 114 L161 148" marker-end="url(#arr)"/>
+                <path class="line" d="M292 176 C362 176 372 91 444 91" marker-end="url(#arr)"/>
+                <text class="lbl" x="374" y="158">caller's</text>
+                <text class="lbl" x="374" y="173">speech</text>
+
+                <path class="line-bad" d="M292 206 C362 206 372 222 444 222" marker-end="url(#arr-bad)"/>
+                <text class="lbl-bad" x="320" y="247">interruption:</text>
+                <text class="lbl-bad" x="320" y="262">stop and keep</text>
+                <text class="lbl-bad" x="320" y="277">what was heard</text>
+
+                <path class="line" d="M589 124 L589 176" marker-end="url(#arr)"/>
+                <text class="lbl" x="605" y="154">transcript + language</text>
+
+                <path class="line" d="M732 206 L784 206" marker-end="url(#arr)"/>
+                <path class="line" d="M784 230 L732 230" marker-end="url(#arr)"/>
+
+                <path class="line" d="M909 286 L909 320" marker-end="url(#arr)"/>
+
+                <path class="line" d="M589 258 L589 320" marker-end="url(#arr)"/>
+                <text class="lbl" x="605" y="285">reply text,</text>
+                <text class="lbl" x="605" y="300">one sentence at a time</text>
+
+                <path class="line" d="M444 355 L294 355" marker-end="url(#arr)"/>
+                <text class="lbl" x="318" y="381">sentence text + audio</text>
+
+                <text class="ws" x="365" y="436" text-anchor="middle">ONE LIVE CONNECTION PER CALL</text>
+
+                <g class="num"><circle cx="367" cy="133" r="11"/><text x="367" y="133">1</text></g>
+                <g class="num"><circle cx="589" cy="150" r="11"/><text x="589" y="150">2</text></g>
+                <g class="num"><circle cx="758" cy="187" r="11"/><text x="758" y="187">3</text></g>
+                <g class="num"><circle cx="589" cy="289" r="11"/><text x="589" y="289">4</text></g>
+                <g class="num"><circle cx="369" cy="355" r="11"/><text x="369" y="355">5</text></g>
+              </svg>
+            </div>
+            <p class="scroll-hint">Scroll sideways to see the whole diagram.</p>
+          </figure>
+        </div>
+        <footer class="slide-foot">
+          <p class="note"><i class="dot dot-tts" aria-hidden="true"></i><span><b>Bulbul v3</b> gives the voices v4 Flash lacks: Malayalam, Odia, and female Tamil and Punjabi.</span></p>
+          <p class="note"><svg aria-hidden="true" class="icon"><use href="#i-scale"/></svg><span><b>No model for facts.</b> Fees, eligibility rules, value maths and the FAQ search are plain code that <span class="nb">Sarvam-105B</span> uses as tools, so every figure it quotes is exact.</span></p>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      // "/" means the file system's root when the page is opened from disk, so the app link only shows when served.
+      if (location.protocol === "file:") document.querySelectorAll("[data-demo-link]").forEach((a) => { a.hidden = true; });
+
+      const deck = document.getElementById("deck");
+      const scroller = document.querySelector(".diagram-scroll");
+      // Room for a 16:9 slide: scale it to fit. Otherwise the slide is a normal page that scrolls.
+      const WIDE = matchMedia("screen and (min-width: 820px) and (min-height: 460px)");
+
+      function fit() {
+        // On a narrow screen the diagram scrolls sideways: only then is it a stop for the keyboard.
+        if (scroller.scrollWidth > scroller.clientWidth + 1) scroller.tabIndex = 0;
+        else scroller.removeAttribute("tabindex");
+        if (!WIDE.matches) return;
+        const cs = getComputedStyle(deck);
+        const w = deck.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const h = deck.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        deck.style.setProperty("--s", Math.max(0.25, Math.min(w / 1280, h / 720)).toFixed(4));
+      }
+
+      addEventListener("resize", fit);
+      WIDE.addEventListener("change", fit);
+      fit();
+    })();
+  </script>
+  <script>
+    // Local review mode: ?review=1 adds a note-taking overlay. It stays off unless the server allows saving notes.
+    if (/[?&]review=1(&|$)/.test(location.search)) {
+      const s = document.createElement("script");
+      s.src = "/static/review.js?v=2026-12-18b";
+      document.head.append(s);
+    }
+  </script>
+</body>
+</html>

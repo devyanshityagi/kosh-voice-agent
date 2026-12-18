@@ -1,0 +1,16 @@
+.git
+.gitignore
+.claude
+.venv
+venv
+.env
+.env.*
+**/__pycache__
+**/*.pyc
+*.wav
+tests
+deploy
+docs
+README.md
+requirements-dev.txt
+review

@@ -1,0 +1,4 @@
+-r requirements.txt
+# test clients (tests/text_chat.py, tests/sim_call.py) and the Hugging Face deploy script
+websockets>=12
+huggingface_hub>=0.24

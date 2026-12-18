@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+*.wav
+*.log
+.pytest_cache/
+.claude/
+deploy/_staging/
+
+# notes saved by local review mode (?review=1)
+review/

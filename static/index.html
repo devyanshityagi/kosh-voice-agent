@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Talk to Simran · Kosh Bank</title>
+  <meta name="description" content="Talk to a real-time, multilingual AI voice agent that recommends credit cards. A demo for a fictional bank, built on Sarvam AI (Saaras v4, Sarvam-105B, Bulbul v4 Flash).">
+  <meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080a16" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+  <!-- ?v= gives each release new file addresses, so no browser pairs this page with an older saved copy -->
+  <link rel="stylesheet" href="/static/styles.css?v=2026-12-17e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236d5bff'/%3E%3Cstop offset='1' stop-color='%231c1660'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M22 15v34M43 15L27 32l16 17' stroke='white' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='48' cy='32' r='4.5' fill='%23f5b54f'/%3E%3C/svg%3E">
+</head>
+<body data-phase="idle" data-view="home">
+  <!-- Icon sprite (stroke icons drawn on a 24 x 24 grid) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+      <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><path d="M12 19v3"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M19 17v4"/><path d="M17 19h4"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14Z"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+      <symbol id="i-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></symbol>
+      <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></symbol>
+      <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M7 21h10"/><path d="m19 8-3 7a3 3 0 0 0 6 0Z"/><path d="m5 8-3 7a3 3 0 0 0 6 0Z"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+      <symbol id="i-gift" viewBox="0 0 24 24"><rect width="18" height="4" x="3" y="8" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
+      <symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Kosh Bank home: talk to Simran">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5l-6 7 6 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="12" r="1.7" fill="#f5b54f"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Kosh Bank</span>
+        <span class="brand-sub">AI Card Advisor</span>
+      </span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks"><svg aria-hidden="true" class="icon"><use href="#i-menu"/></svg>Menu</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" data-nav="home"><svg aria-hidden="true" class="icon"><use href="#i-mic"/></svg>Talk to Simran</a></li>
+        <li><a href="/cards" data-nav="cards"><svg aria-hidden="true" class="icon"><use href="#i-card"/></svg>Cards</a></li>
+        <li><a href="/eligibility" data-nav="eligibility"><svg aria-hidden="true" class="icon"><use href="#i-shield"/></svg>Eligibility</a></li>
+        <li><a href="/apply" data-nav="apply"><svg aria-hidden="true" class="icon"><use href="#i-file"/></svg>Apply</a></li>
+        <li><a href="/faq" data-nav="faq"><svg aria-hidden="true" class="icon"><use href="#i-help"/></svg>FAQ</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="app" id="main">
+    <!-- ============================================================ call stage -->
+    <section class="stage" aria-label="Call with the advisor">
+      <div class="stage-inner">
+        <div class="stage-agent">
+          <div class="orb" id="orb" data-state="idle" aria-hidden="true">
+            <div class="orb-glow"></div>
+            <div class="orb-ring"></div>
+            <div class="orb-core"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="orb-shine"></i></div>
+          </div>
+          <div class="agent-meta">
+            <h1 class="agent-name" id="agentName">Simran</h1>
+            <p class="agent-role">Credit card advisor</p>
+            <div class="status" id="status" data-state="idle">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="statusText" role="status" aria-live="polite">Ready when you are</span>
+            </div>
+            <div class="timer" id="timer" hidden>
+              <span id="timerText">00:00</span>
+              <span class="timer-bar" aria-hidden="true"><i id="timerFill"></i></span>
+              <span id="timerLeft">6:00 left</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup" id="setup">
+          <div class="field">
+            <label class="field-label" for="language"><svg aria-hidden="true" class="icon"><use href="#i-globe"/></svg>Language</label>
+            <div class="select-wrap">
+              <select id="language">
+                <option value="auto" selected>Auto-detect</option>
+                <option value="en-IN">English</option>
+                <option value="hi-IN">हिन्दी · Hindi / Hinglish</option>
+                <option value="ta-IN">தமிழ் · Tamil</option>
+                <option value="te-IN">తెలుగు · Telugu</option>
+                <option value="kn-IN">ಕನ್ನಡ · Kannada</option>
+                <option value="ml-IN">മലയാളം · Malayalam</option>
+                <option value="mr-IN">मराठी · Marathi</option>
+                <option value="bn-IN">বাংলা · Bengali</option>
+                <option value="gu-IN">ગુજરાતી · Gujarati</option>
+                <option value="pa-IN">ਪੰਜਾਬੀ · Punjabi</option>
+                <option value="od-IN">ଓଡ଼ିଆ · Odia</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="voiceLabel"><svg aria-hidden="true" class="icon"><use href="#i-user"/></svg>Voice</span>
+            <div class="segmented" id="voicePicker" role="radiogroup" aria-labelledby="voiceLabel">
+              <button type="button" class="seg" role="radio" aria-checked="true" data-voice="female">Simran</button>
+              <button type="button" class="seg" role="radio" aria-checked="false" data-voice="male" tabindex="-1">Shubh</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="muteBtn" class="btn-round" type="button" aria-pressed="false" aria-label="Mute microphone" title="Mute microphone" hidden>
+            <svg aria-hidden="true" class="icon icon-lg"><use href="#i-mic"/></svg>
+          </button>
+          <button id="callBtn" class="btn-call" type="button">
+            <span class="btn-call-icon" aria-hidden="true"><svg aria-hidden="true" class="icon icon-lg"><use href="#i-phone"/></svg></span>
+            <span class="btn-call-text" id="callBtnText">Start call</span>
+          </button>
+        </div>
+
+        <ul class="hints" id="micHint">
+          <li><svg aria-hidden="true" class="icon"><use href="#i-mic"/></svg>Uses your microphone</li>
+          <li><svg aria-hidden="true" class="icon"><use href="#i-headphones"/></svg>Headphones work best</li>
+          <li><svg aria-hidden="true" class="icon"><use href="#i-zap"/></svg>Interrupt any time</li>
+        </ul>
+      </div>
+      <p class="stage-foot"><svg aria-hidden="true" class="icon"><use href="#i-shield"/></svg>Simran never asks for OTPs, PAN, Aadhaar or card numbers.</p>
+    </section>
+
+    <!-- ============================================================ workspace -->
+    <div class="workspace" id="workspace" data-tab="conversation">
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tabConversation" aria-controls="conversation" aria-selected="true" data-tab="conversation">
+          <svg aria-hidden="true" class="icon"><use href="#i-message"/></svg>Conversation
+        </button>
+        <button type="button" role="tab" id="tabInsights" aria-controls="insights" aria-selected="false" data-tab="insights" tabindex="-1">
+          <svg aria-hidden="true" class="icon"><use href="#i-sparkles"/></svg>Insights<span class="tab-dot" id="insightsDot" hidden></span>
+        </button>
+      </div>
+
+      <section class="panel conversation" id="conversation" role="tabpanel" aria-labelledby="tabConversation">
+        <header class="panel-head">
+          <div class="panel-title">
+            <button type="button" class="back-btn" id="backBtn" aria-label="Back to the start page" hidden><svg aria-hidden="true" class="icon"><use href="#i-arrow-left"/></svg>Back</button>
+            <h2>Conversation</h2>
+            <span class="live-badge" id="liveBadge" hidden><i></i>Live</span>
+            <span class="past-badge" id="pastBadge" hidden></span>
+          </div>
+          <div class="panel-tools">
+            <span class="lang-chip" id="langChip" hidden></span>
+            <span class="session-id" id="sessionInfo"></span>
+          </div>
+        </header>
+
+        <div class="transcript-wrap">
+          <div class="transcript" id="transcript" role="log" aria-live="off" aria-label="Conversation transcript">
+            <div class="welcome" id="welcome">
+              <span class="eyebrow-pill"><svg aria-hidden="true" class="icon"><use href="#i-sparkles"/></svg>Real-time voice AI</span>
+              <h2 class="welcome-title" id="welcomeTitle" tabindex="-1">Find the right credit card<br><span class="grad">in a two-minute conversation</span></h2>
+              <p class="welcome-sub">Talk to Simran the way you would talk to a person. She compares all seven Kosh Bank cards against your spending, explains fees, rewards and eligibility, handles your doubts, and can start an application or book a callback.</p>
+              <div class="langs" aria-label="Languages Simran speaks">
+                <span>English</span><span lang="hi">हिन्दी</span><span>Hinglish</span><span lang="ta">தமிழ்</span><span lang="te">తెలుగు</span><span lang="kn">ಕನ್ನಡ</span><span lang="ml">മലയാളം</span><span lang="mr">मराठी</span><span lang="bn">বাংলা</span><span lang="gu">ગુજરાતી</span><span lang="pa">ਪੰਜਾਬੀ</span><span lang="or">ଓଡ଼ିଆ</span>
+              </div>
+              <p class="prompts-title">Try one of these, or press <b>Start call</b> and just talk</p>
+              <div class="prompts" id="prompts">
+                <button type="button" class="prompt" data-text="I shop online a lot, about thirty thousand rupees a month. Which card suits me?">
+                  <span class="prompt-icon"><svg aria-hidden="true" class="icon"><use href="#i-card"/></svg></span>
+                  <span class="prompt-text"><b>Find my card</b><small>“I shop online a lot, about ₹30,000 a month”</small></span>
+                </button>
+                <button type="button" class="prompt" data-text="मुझे travel card चाहिए, मैं साल में दो बार abroad जाता हूँ">
+                  <span class="prompt-icon"><svg aria-hidden="true" class="icon"><use href="#i-plane"/></svg></span>
+                  <span class="prompt-text"><b>Ask in Hinglish</b><small lang="hi">“मुझे travel card चाहिए, साल में दो बार abroad जाता हूँ”</small></span>
+                </button>
+                <button type="button" class="prompt" data-text="The annual fee is too high for me.">
+                  <span class="prompt-icon"><svg aria-hidden="true" class="icon"><use href="#i-scale"/></svg></span>
+                  <span class="prompt-text"><b>Push back on fees</b><small>“The annual fee is too high for me”</small></span>
+                </button>
+                <button type="button" class="prompt" data-text="Will applying affect my CIBIL score?">
+                  <span class="prompt-icon"><svg aria-hidden="true" class="icon"><use href="#i-search"/></svg></span>
+                  <span class="prompt-text"><b>Ask a question</b><small>“Will applying affect my CIBIL score?”</small></span>
+                </button>
+                <button type="button" class="prompt" data-text="I'm a student with no income. Can I get a credit card?">
+                  <span class="prompt-icon"><svg aria-hidden="true" class="icon"><use href="#i-shield"/></svg></span>
+                  <span class="prompt-text"><b>Check eligibility</b><small>“I'm a student with no income. Can I get one?”</small></span>
+                </button>
+                <button type="button" class="prompt" data-text="Please call me back tomorrow at 11 am.">
+                  <span class="prompt-icon"><svg aria-hidden="true" class="icon"><use href="#i-calendar"/></svg></span>
+                  <span class="prompt-text"><b>Book a callback</b><small>“Please call me back tomorrow at 11 am”</small></span>
+                </button>
+              </div>
+              <section class="history" id="history" aria-labelledby="historyTitle" hidden>
+                <div class="history-head">
+                  <h3 id="historyTitle"><svg aria-hidden="true" class="icon"><use href="#i-history"/></svg>Your conversations</h3>
+                  <button type="button" class="history-clear" id="historyClear">Clear all</button>
+                </div>
+                <ul class="history-list" id="historyList"></ul>
+                <button type="button" class="history-more" id="historyMore" hidden></button>
+                <p class="history-note">Kept in this browser only. Phone numbers are masked.</p>
+              </section>
+            </div>
+          </div>
+          <button class="jump" id="jumpBtn" type="button" hidden><svg aria-hidden="true" class="icon"><use href="#i-arrow-down"/></svg>Latest</button>
+        </div>
+
+        <div class="suggest" id="suggest" hidden>
+          <div class="suggest-row" id="suggestRow">
+            <button type="button" class="chip">What's the joining fee?</button>
+            <button type="button" class="chip">Do I get lounge access?</button>
+            <button type="button" class="chip">Am I eligible?</button>
+            <button type="button" class="chip">I already have a credit card</button>
+            <button type="button" class="chip">Are you a bot?</button>
+            <button type="button" class="chip">Call me back tomorrow at 11 am</button>
+          </div>
+          <button type="button" class="suggest-close" id="suggestClose" aria-label="Hide suggestions"><svg aria-hidden="true" class="icon"><use href="#i-x"/></svg></button>
+        </div>
+
+        <form class="composer" id="textForm" autocomplete="off">
+          <svg aria-hidden="true" class="icon composer-icon" aria-hidden="true"><use href="#i-keyboard"/></svg>
+          <input id="textInput" type="text" maxlength="400" placeholder="Prefer typing? Type a message to start" aria-label="Type a message">
+          <button class="btn-send" id="sendBtn" type="submit" aria-label="Send message" disabled><svg aria-hidden="true" class="icon"><use href="#i-send"/></svg></button>
+        </form>
+      </section>
+
+      <aside class="insights" id="insights" role="tabpanel" aria-labelledby="tabInsights">
+        <section class="icard" aria-labelledby="matchTitle">
+          <header class="icard-head">
+            <h3 id="matchTitle"><svg aria-hidden="true" class="icon"><use href="#i-sparkles"/></svg>Your card match</h3>
+            <span class="icard-tag" id="matchTag" hidden>Updated</span>
+          </header>
+          <div id="matchBody">
+            <div class="empty-mini">
+              <div class="ghost-cards" aria-hidden="true"><i></i><i></i><i></i></div>
+              <p>Tell Simran how you spend. Your best-fit card appears here, with its estimated value per year and why it fits.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="icard" id="eligCard" aria-labelledby="eligTitle" hidden>
+          <header class="icard-head"><h3 id="eligTitle"><svg aria-hidden="true" class="icon"><use href="#i-shield"/></svg>Eligibility check</h3></header>
+          <div id="eligBody"></div>
+        </section>
+
+        <section class="icard" aria-labelledby="leadTitle">
+          <header class="icard-head">
+            <h3 id="leadTitle"><svg aria-hidden="true" class="icon"><use href="#i-file"/></svg>Next steps</h3>
+            <span class="icard-count" id="leadCount" hidden></span>
+          </header>
+          <div id="leadBox">
+            <p class="empty-text">When you agree to apply or ask for a callback, Simran reads your details back and asks for your consent. The request then appears here, with its reference number.</p>
+          </div>
+        </section>
+
+        <section class="icard" aria-labelledby="catTitle">
+          <header class="icard-head">
+            <h3 id="catTitle"><svg aria-hidden="true" class="icon"><use href="#i-card"/></svg>Kosh Bank cards</h3>
+            <span class="icard-count">7</span>
+          </header>
+          <ul class="catalog" id="cardList"></ul>
+          <p class="fine">Select a card to ask Simran about it.</p>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Built on Sarvam AI: <b>Saaras v4</b> speech-to-text · <b>Sarvam-105B</b> conversation · <b>Bulbul v4 Flash</b> voice · Silero VAD in your browser
+  </footer>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script>
+    // Local review mode: ?review=1 adds a note-taking overlay. It stays off unless the server allows saving notes.
+    if (/[?&]review=1(&|$)/.test(location.search)) {
+      const s = document.createElement("script");
+      s.src = "/static/review.js?v=2026-12-18b";
+      document.head.append(s);
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/bundle.min.js"></script>
+  <script src="/static/nav.js?v=2026-12-17e"></script>
+  <script src="/static/app.js?v=2026-12-17e"></script>
+</body>
+</html>
